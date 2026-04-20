@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#132322">
+  <title>Frontier Guilds</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-glow glow-a"></div>
+  <div class="page-glow glow-b"></div>
+  <div class="app-shell">
+    <header class="topbar panel">
+      <div class="brand-block">
+        <p class="eyebrow">Action RPG browser app</p>
+        <h1>Frontier Guilds</h1>
+        <p class="brand-copy">
+          Bangun karakter, jelajahi map, kumpulkan resource, crafting gear dan consumable,
+          lawan monster, lalu selesaikan quest cerita untuk menyelamatkan frontier.
+        </p>
+      </div>
+      <div class="topbar-stats">
+        <article class="metric-card">
+          <span class="metric-label">Hari</span>
+          <strong id="dayLabel">Day 1</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Musim</span>
+          <strong id="seasonLabel">Springtide</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Cuaca</span>
+          <strong id="weatherLabel">Cerah</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Area</span>
+          <strong id="areaLabel">Village Green</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Gold</span>
+          <strong id="goldLabel">0 g</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Quest</span>
+          <strong id="questHeaderLabel">Belum aktif</strong>
+        </article>
+      </div>
+      <div class="topbar-actions">
+        <button id="saveButton" class="button button-secondary">Simpan</button>
+        <button id="resetButton" class="button button-ghost">Reset Dunia</button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <aside class="sidebar panel left-sidebar">
+        <section class="card-block">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">Avatar</p>
+              <h2>Character Sheet</h2>
+            </div>
+          </div>
+          <div class="profile-panel">
+            <div class="avatar-frame">
+              <div id="avatarBadge" class="avatar-badge">FG</div>
+            </div>
+            <div>
+              <strong id="playerNameLabel">Frontier Warden</strong>
+              <p id="professionLabel" class="muted-copy">Pilih profesi utama dulu.</p>
+            </div>
+          </div>
+          <div class="meter-group">
+            <div class="meter">
+              <div class="meter-head">
+                <span>HP</span>
+                <strong id="hpLabel">100 / 100</strong>
+              </div>
+              <div class="meter-track"><span id="hpBar"></span></div>
+            </div>
+            <div class="meter">
+              <div class="meter-head">
+                <span>Stamina</span>
+                <strong id="staminaLabel">100 / 100</strong>
+              </div>
+              <div class="meter-track"><span id="staminaBar" class="stamina-fill"></span></div>
+            </div>
+            <div class="meter">
+              <div class="meter-head">
+                <span>Skill Cooldown</span>
+                <strong id="skillCooldownLabel">Siap</strong>
+              </div>
+              <div class="meter-track"><span id="skillCooldownBar" class="cooldown-fill"></span></div>
+            </div>
+          </div>
+          <div class="stat-pills">
+            <span class="stat-pill" id="attackLabel">ATK 0</span>
+            <span class="stat-pill" id="speedLabel">SPD 0</span>
+            <span class="stat-pill" id="shieldLabel">Shield 0</span>
+            <span class="stat-pill" id="weaponLabel">Weapon Basic</span>
+            <span class="stat-pill" id="toolLabel">Tool Basic</span>
+          </div>
+        </section>
+
+        <section class="card-block">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">Story</p>
+              <h2>Quest Log</h2>
+            </div>
+          </div>
+          <div id="questPanel" class="quest-panel"></div>
+        </section>
+
+        <section class="card-block">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">Controls</p>
+              <h2>How To Play</h2>
+            </div>
+          </div>
+          <div class="control-grid">
+            <div class="control-row"><kbd>WASD</kbd><span>Gerak karakter</span></div>
+            <div class="control-row"><kbd>E</kbd><span>Interaksi dengan NPC atau resource node</span></div>
+            <div class="control-row"><kbd>Space</kbd><span>Basic attack</span></div>
+            <div class="control-row"><kbd>Q</kbd><span>Skill profesi</span></div>
+            <div class="control-row"><kbd>1</kbd><span>Pakai bandage</span></div>
+            <div class="control-row"><kbd>2</kbd><span>Pakai ration atau tonic</span></div>
+            <div class="control-row"><kbd>C</kbd><span>Buka atau tutup crafting</span></div>
+            <div class="control-row"><kbd>I</kbd><span>Buka atau tutup inventory</span></div>
+            <div class="control-row"><kbd>N</kbd><span>Akhiri hari, ganti cuaca, dan istirahat</span></div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="viewport panel">
+        <canvas id="gameCanvas" width="1280" height="720" aria-label="Frontier Guilds game view"></canvas>
+        <div id="interactionHint" class="interaction-hint"></div>
+        <div id="messageFeed" class="message-feed"></div>
+
+        <div id="dialogueOverlay" class="overlay hidden">
+          <div class="dialogue-card">
+            <p class="eyebrow" id="dialogueNpc">NPC</p>
+            <h2 id="dialogueTitle">Percakapan</h2>
+            <p id="dialogueBody" class="dialogue-body"></p>
+            <div id="dialogueActions" class="dialogue-actions"></div>
+          </div>
+        </div>
+
+        <div id="introOverlay" class="overlay">
+          <div class="intro-card">
+            <p class="eyebrow">Guild Charter</p>
+            <h2>Pilih profesi dan mulai petualangan</h2>
+            <p class="intro-copy">
+              Setiap profesi punya skill aktif berbeda, stat awal berbeda, dan ritme eksplorasi
+              yang beda saat masuk ke combat, resource grind, dan quest chain.
+            </p>
+            <div id="professionCards" class="profession-grid"></div>
+            <div class="intro-actions">
+              <button id="startGameButton" class="button button-primary" disabled>Mulai Perjalanan</button>
+              <button id="continueButton" class="button button-secondary hidden">Lanjut Save Lama</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="gameOverOverlay" class="overlay hidden">
+          <div class="dialogue-card">
+            <p class="eyebrow">Kamu tumbang</p>
+            <h2>Tarik napas dan bangkit lagi</h2>
+            <p id="gameOverBody" class="dialogue-body">
+              Kamu akan respawn di Village Green dengan HP dan stamina penuh.
+            </p>
+            <div class="dialogue-actions">
+              <button id="respawnButton" class="button button-primary">Respawn di Village</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar panel right-sidebar">
+        <section id="inventorySection" class="card-block">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">Inventory</p>
+              <h2>Bag & Consumables</h2>
+            </div>
+          </div>
+          <div id="inventoryPanel" class="inventory-panel"></div>
+        </section>
+
+        <section id="craftingSection" class="card-block">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">Crafting</p>
+              <h2>Workshop</h2>
+            </div>
+          </div>
+          <div id="craftingPanel" class="crafting-panel"></div>
+        </section>
+
+        <section class="card-block">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">Mastery</p>
+              <h2>Skill Table</h2>
+            </div>
+          </div>
+          <div id="skillsPanel" class="skills-panel"></div>
+        </section>
+
+        <section class="card-block">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">World</p>
+              <h2>Story Hints</h2>
+            </div>
+          </div>
+          <div id="storyPanel" class="story-panel"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
